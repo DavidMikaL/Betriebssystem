@@ -1,0 +1,35 @@
+#include <user/main.h>
+#include <test/regcheck.h>
+#include <config.h>
+
+#include <lib/do_interrupts.h>
+#include <arch/bsp/uart.h>
+
+void main(void *args)
+{
+	test_user(args);
+	char c = *((char *)args);
+	switch (c) {
+	case 'a':
+		do_data_abort();
+		return;
+	case 'p':
+		do_prefetch_abort();
+		return;
+	case 'u':
+		do_undef();
+		return;
+	case 's':
+		do_svc();
+		return;
+	case 'c':
+		register_checker();
+		return;
+	}
+
+	for (unsigned int n = 0; n < PRINT_COUNT; n++) {
+		for (volatile unsigned int i = 0; i < BUSY_WAIT_COUNTER; i++) {
+		}
+		uart_putc(c);
+	}
+}
